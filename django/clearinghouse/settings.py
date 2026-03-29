@@ -23,6 +23,8 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = BASE_DIR.parent / ".env"
 
+DATABASE_URL = os.getenv("DATABASE_URL")
+
 load_dotenv(ENV_PATH, override=True)
 print("GOOGLE_CLIENT_ID loaded:", os.environ.get('GOOGLE_CLIENT_ID'))
 print("DATABASE_URL loaded:", os.environ.get('DATABASE_URL'))
@@ -95,12 +97,20 @@ WSGI_APPLICATION = 'clearinghouse.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': dj_database_url.config(
-        default=os.environ.get('DATABASE_URL'),
-        conn_max_age=600,
-    )
-}
+if DATABASE_URL:
+    DATABASES = {
+        "default": dj_database_url.config(
+            default=DATABASE_URL,
+            conn_max_age=600,
+        )
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 
 # Password validation
@@ -201,6 +211,9 @@ STORAGES = {
             "file_overwrite": AWS_S3_FILE_OVERWRITE,
             "location": "media",
         },
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
     },
 }
 
