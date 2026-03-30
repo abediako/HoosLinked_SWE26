@@ -1,10 +1,13 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.urls import reverse_lazy
+from django.views.generic.edit import UpdateView
 from django.views.generic import DetailView
 from django.db.models import Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from .models import User, Club, Membership, Event, Forum, ForumThread, ForumReply  # add forum models
-from .forms import EventForm
+from .forms import EventForm, ClubEditForm, ProfileEditForm
 from functools import wraps
 
 class ClubDetailView(DetailView):
@@ -28,7 +31,25 @@ class ClubDetailView(DetailView):
                 is_exec = membership.role == Membership.EXECUTIVE
         context["is_member"] = is_member
         context["is_exec"] = is_exec
+        context["events"] = self.object.events.order_by("date", "time")
         return context
+
+#class ClubEditView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    #model = Club
+    #form_class = ClubEditForm
+    #template_name = "main/club_edit.html"
+    #slug_field = "slug"
+    #slug_url_kwarg = "slug"
+
+    #def test_func(self):
+        #club = self.get_object()
+        #user = self.request.user
+
+        #return club.exec_members.filter(id=self.request.user.id).exists()
+
+    #def get_success_url(self):
+        #return reverse_lazy("club_detail", kwargs={"slug": self.object.slug})
+    
 
 def home(request):
     return render(request, 'main/home.html')
@@ -74,18 +95,29 @@ def login_page(request):
     return render(request, 'main/login.html')
 
 
+@login_required
 def create_profile_page(request):
-    if not request.user.is_authenticated:
-        return redirect('home')
-    if request.method == 'POST':
-        request.user.age = request.POST.get('age') or None
-        request.user.birthday = request.POST.get('birthday') or None
-        request.user.year = request.POST.get('year')
-        request.user.school = request.POST.get('school')
-        request.user.save()
-        return redirect('profile')
-    return render(request, 'main/create_profile.html')
+    if request.method == "POST":
+        form = ProfileEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect("profile")
+    else:
+        form = ProfileEditForm(instance=request.user)
 
+    return render(request, "main/create_profile.html", {"form": form})
+
+@login_required
+def edit_profile(request):
+    if request.method == "POST":
+        form = ProfileEditForm(request.POST, request.FILES, instance=request.user)
+        if form.is_valid():
+            form.save()
+            return redirect("profile")
+    else:
+        form = ProfileEditForm(instance=request.user)
+
+    return render(request, "main/edit_profile.html", {"form": form})
 
 def profile_page(request):
     if not request.user.is_authenticated:
@@ -149,6 +181,32 @@ def executive_page(request):
     })
 
 @login_required
+def club_edit(request, slug):
+    club = get_object_or_404(Club, slug=slug)
+
+    membership = Membership.objects.filter(
+        user=request.user,
+        club=club,
+        role=Membership.EXECUTIVE
+    ).first()
+
+    if not membership:
+        return redirect("club_detail", slug=club.slug)
+
+    if request.method == "POST":
+        form = ClubEditForm(request.POST, request.FILES, instance=club)
+        if form.is_valid():
+            form.save()
+            return redirect("club_detail", slug=club.slug)
+    else:
+        form = ClubEditForm(instance=club)
+
+    return render(request, "main/club_edit.html", {
+        "form": form,
+        "club": club,
+    })
+
+@login_required
 def create_event(request, slug):
     club = get_object_or_404(Club, slug=slug)
     is_exec = Membership.objects.filter(
@@ -159,7 +217,7 @@ def create_event(request, slug):
     if not is_exec:
         return redirect("executive_page")
     if request.method == "POST":
-        form = EventForm(request.POST)
+        form = EventForm(request.POST, request.FILES)
         if form.is_valid():
             event = form.save(commit=False)
             event.club = club

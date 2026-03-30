@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            background-color: #FFFFFF;
+            color: #232D4B;
+        }
+
+        .content {
+            padding: 60px 40px;
+        }
+
+        .content h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        .content h1 span {
+            color: #E57200;
+        }
+
+        .profile-form {
+            max-width: 500px;
+            background-color: #f8f8f8;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        .profile-form p {
+            margin-bottom: 16px;
+        }
+
+        .profile-form label {
+            display: block;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .profile-form input,
+        .profile-form select,
+        .profile-form textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .profile-form button {
+            margin-top: 20px;
+            background-color: #E57200;
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 22px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+
+        .profile-form button:hover {
+            background-color: #c86100;
+        }
+    </style>
+</head>
+<body>
+    <div class="content">
+        <h1>Edit <span>Your Profile</span></h1>
+
+        <form method="post" enctype="multipart/form-data" class="profile-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Save Changes</button>
+        </form>
+    </div>
+</body>
+</html>

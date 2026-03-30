@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit {{ club.name }}</title>
+    <style>
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            background-color: #FFFFFF;
+            color: #232D4B;
+            margin: 0;
+        }
+
+        .page-wrap {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .edit-card {
+            background-color: #f7f7f7;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-bottom: 24px;
+        }
+
+        form p {
+            margin-bottom: 18px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .club-btn {
+            background-color: #E57200;
+            color: #FFFFFF;
+            text-decoration: none;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .secondary-btn {
+            background-color: #232D4B;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrap">
+        <div class="edit-card">
+            <h1>Edit {{ club.name }}</h1>
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <div class="button-row">
+                    <button type="submit" class="club-btn">Save Changes</button>
+                    <a href="{% url 'club_detail' club.slug %}" class="club-btn secondary-btn">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -23,9 +23,10 @@ except ImportError:
 BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = BASE_DIR.parent / ".env"
 
+load_dotenv(ENV_PATH, override=True)
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-load_dotenv(ENV_PATH, override=True)
+
 print("GOOGLE_CLIENT_ID loaded:", os.environ.get('GOOGLE_CLIENT_ID'))
 print("DATABASE_URL loaded:", os.environ.get('DATABASE_URL'))
 print("ENV_PATH:", ENV_PATH)
